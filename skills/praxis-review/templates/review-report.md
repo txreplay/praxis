@@ -30,6 +30,9 @@ Default template. A project can replace it with `praxis.json › review.report_t
 ### Measured Checks
 - `[command]` — [n] signals: [k] confirmed, [m] dropped, or « non mesuré : [why] »
 
+### Learned Checks
+- [n] applicable, [k] findings: [rows]
+
 ### Edge States
 - [n] walked, [m] without a test, [k] findings
 

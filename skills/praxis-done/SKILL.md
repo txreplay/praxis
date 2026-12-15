@@ -34,6 +34,8 @@ Locate ticket file. Read current progression.
 | AC coverage | Progression section | all Terminé (or empty) | partial → ask to continue | none covered (with items present) |
 | Build | detect + run (see below) | passes | failures → ask if pre-existing | — |
 | TODOs | scan `git diff --name-only main...HEAD` | none | found → ask if intentional | — |
+| Review received | human reviews of the PR vs `#{n}` in « Contrôles de pré-review » | no blocking or important point, or `#{n}` cited | points and no citation → run `/praxis-learn pr={n}` | — |
+| Tracking saved | in a worktree: `{this skill's folder}/scripts/unsaved-tracking.sh <worktree>` | exit 0 | — | exit 1 → copy the listed files to the main checkout (merge, never overwrite a newer one) |
 
 **Build detection**: if `nx.json` → `pnpm exec nx run-many --target=typecheck,lint --projects={affected}`; if `package.json` with scripts → `pnpm run typecheck && pnpm run lint`; else skip.
 
@@ -50,7 +52,7 @@ Epic: per [common.md — Updating the epic file](../references/common.md#updatin
 
 ### 5. Propose lesson capture
 
-If ticket has **Décisions** entries → suggest `/praxis-learn` to promote to cross-ticket lessons.
+The review's lessons are handled by the gate of step 2. If ticket has **Décisions** entries → suggest `/praxis-learn` to promote to cross-ticket lessons.
 
 ### 6. Move to next ticket
 

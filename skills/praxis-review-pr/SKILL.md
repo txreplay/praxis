@@ -11,7 +11,7 @@ argument-hint: "<pr-number|github-url|chat-url> [more-prs] [scope=frontend|backe
 - [review-evidence.md](../references/review-evidence.md) — ticket context, reachability, executed exploits, remedies, evidence discipline, agent reconciliation, comment hygiene, user-facing strings. **Every finding must satisfy it.**
 - [templates/pr-comments.md](templates/pr-comments.md) — output format and evidence bar
 - [common.md](../references/common.md) › « A missing section is said, never worked around » — check `praxis.json › review` before step 1, from the main checkout when in a worktree. Run by a watch pass or as a subagent: go on, and make « Guide de review absent » the first line of the report.
-- **Project review guide** — `praxis.json › review.guide`. Its sections are authoritative for project facts: stack, domain routing, review bots and known noise, i18n rules (locale roots, source of truth, escape marker), test tiers, measured checks (run them on the fetched head, they need no checkout). Read the sections the diff touches.
+- **Project review guide** — `praxis.json › review.guide`. Its sections are authoritative for project facts: stack, domain routing, review bots and known noise, i18n rules (locale roots, source of truth, escape marker), test tiers, external facts and where to read them, measured checks (run them on the fetched head, they need no checkout). Read the sections the diff touches.
 
 ## Non-negotiable rules
 
@@ -149,7 +149,12 @@ Tell agents to **prove** each claim and to report verified non-issues. On every 
 
 ## 6. RECONCILE AGENT OUTPUT
 
-Per review-evidence.md › Reconcile agent output, then › Evidence discipline on every surviving finding.
+Per review-evidence.md, in this order:
+
+1. **Reconcile agent output.**
+2. **A fact outside the diff is read at its source** — for every finding left, write down the fact it stands on that the diff does not show. Read it, or turn the finding into a Question. An agent's word is not a reading.
+3. **Refute before you report**, for every Critical and Important.
+4. **Evidence discipline** on what survives.
 
 ---
 
@@ -204,6 +209,8 @@ Format and evidence bar in [templates/pr-comments.md](templates/pr-comments.md).
 ### Positive
 - <3 à 5 points concrets, spécifiques à cette PR>
 ```
+
+End with one line for the user, not for GitHub: « Faits externes : {n} vérifiés à la source, {m} passés en question ({lesquels}) ».
 
 Concise — this is read on GitHub. Concrete code in suggestions. Questions are for real ambiguity.
 

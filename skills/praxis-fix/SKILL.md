@@ -28,6 +28,7 @@ Extract:
 - **Feature area**: Which part of the app?
 - **Layers**: Backend / Frontend / Both / Database?
 - **Database env**: Detect from description (prod/dev) - default to DEV
+- **Review received**: is this the fix of a review on the user's PR? Then read every thread of it first, and record the lessons at the end ([common.md](../references/common.md) › Review received)
 
 **Bug indicators**: error, crash, broken, doesn't work, wrong behavior, regression, fix
 **Change indicators**: add, create, implement, update, modify, change, remove, refactor
@@ -176,6 +177,9 @@ Skip only when the diff is docs or config alone, or when the user says so in thi
 
 ### Pre-review
 [mode] · [n] findings fixed, [m] dropped with the reason · mutations [detected]/[tried]
+
+### Lessons (fix of a review only)
+[rows added or completed in « Contrôles de pré-review »]
 
 ### Testing Recommendation
 - [How to verify]

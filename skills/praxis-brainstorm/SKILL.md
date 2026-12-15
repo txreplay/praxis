@@ -72,7 +72,7 @@ Start by understanding the current project context, then ask questions one at a 
 
 **Documentation:**
 
-- Write the validated design to `./.claude/generated/plans/YYYY-MM-DD-<topic>-design.md`
+- Write the validated design to `{plans_dir}/YYYY-MM-DD-<topic>-design.md`, with `{plans_dir}` in the main checkout even from a worktree ([common.md](../references/common.md) › Paths and conventions)
 - The design document should be structured behavior-first: behaviors and example mapping up front, architecture as supporting context
 - **Include the full example mapping in the design document** — this is the primary input for writing-plans, which splits tasks by behavior
 

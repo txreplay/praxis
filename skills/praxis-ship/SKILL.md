@@ -42,7 +42,7 @@ Run in order. `skip=` removes a stage; the report says which were skipped. `skip
 
 ### 1. Implement (skipped when no plan or no unfinished phase)
 
-- Plan resolution: `plan=` argument → link in the ticket file → `{tracking_dir}/../plans/*{TICKET_KEY}*` → none.
+- Plan resolution: `plan=` argument → link in the ticket file → `{plans_dir}/*{TICKET_KEY}*` (common.md) → none.
 - For each unfinished phase: `/praxis-implement spec=<plan> phase=<n>`. After each phase: move Progression items, run the touched project's typecheck.
 - Translation keys: follow the translation workflow named in the overlay when there is one. Never edit locale files by hand.
 
@@ -98,6 +98,7 @@ Apply the machine limits listed in the overlay (heap size, test worker count) �
 ### 7. Sync & handoff
 
 1. Ticket file: `Pull Request` field, Avancement `- {YYYY-MM-DD} : PR #{n} ouverte (draft) — {sha}`, Progression, epic row (common.md).
+1b. `update` mode after a review received → record its lessons (common.md › Review received).
 2. Propose the transition to `review` (ask).
 3. Review request, after `gh pr create` (`create` mode only), per `ship.review_request.source`:
    - `github_label` → the PR is ready when the user says so: ask, then `gh pr ready <n>` and `gh pr edit <n> --add-label {ship.review_request.label}` in two calls. No chat draft, the project's bot announces it.

@@ -95,6 +95,16 @@ File: `{tracking_dir}/lessons.md`
 |------|--------|----------|--------|--------|
 ```
 
+Above that table, the part the pre-review reads, and the only one it reads — 25 rows at most, one line each:
+
+```markdown
+## Contrôles de pré-review
+
+| Contrôle | Vu sur |
+|----------|--------|
+| {a question to ask of any diff, answerable by reading code} | #123, #456 |
+```
+
 Categories: `api`, `testing`, `architecture`, `tooling`, `provider`, `performance`, `ux`, `other`
 
 ## Variable reference

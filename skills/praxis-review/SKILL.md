@@ -21,6 +21,7 @@ argument-hint: "[light|full] [base=ref] [scope=front|back|all] [feature=name] [s
 | `## Affected projects` | the command listing affected projects |
 | `## Measured checks` | the scripts and tools of §1.8, and how to read their output |
 | `## Edge states` | the library facts and recipes of §2.8 |
+| `## External facts` | where the facts that are not in the diff are read (review-evidence.md) |
 | `## Simplify prompts` | the §1.5 agent prompts |
 | `## Comment keepers` | repo-typical comments that must stay (§1.6) |
 | `## Exploration prompts` | the §2 agent prompts |
@@ -50,10 +51,10 @@ Generic agents: `explore-codebase`, `explore-docs`, `backend-code-optimizer`, `f
 
 | Mode | When (unless `light` / `full` is given) | Runs |
 |---|---|---|
-| **light** | ≤ 5 files **and** ≤ 150 changed lines, generated files excluded, and none of: schema or migration, public contract, shared lib, auth or permission, a write that replaces stored data | §1, §1.6, §1.8, then **one** domain agent covering §2, §2.6 and §2.8 in a single prompt, §2.7, §2.9, §5 to §9 |
+| **light** | ≤ 5 files **and** ≤ 150 changed lines, generated files excluded, and none of: schema or migration, public contract, shared lib, auth or permission, a write that replaces stored data | §1, §1.6, §1.8, §1.9, then **one** domain agent covering §2, §2.6 and §2.8 in a single prompt, §2.7, §2.9, §5 to §9 |
 | **full** | everything else | every section |
 
-Announce it in one line: « Mode léger : 3 fichiers, 64 lignes ». **Never skipped, in either mode**: the measured checks (§1.8), falsifiability (§2.7), edge states (§2.8), refutation (§2.9). Light means fewer agents, not a lower bar. A light review that finds a Critical goes on in full.
+Announce it in one line: « Mode léger : 3 fichiers, 64 lignes ». **Never skipped, in either mode**: the measured checks (§1.8), the learned checks (§1.9), falsifiability (§2.7), edge states (§2.8), refutation (§2.9). Light means fewer agents, not a lower bar. A light review that finds a Critical goes on in full.
 
 ---
 
@@ -196,6 +197,23 @@ Run the guide's Measured checks that match the changed files, **before** the exp
 
 ---
 
+## 1.9 LEARNED CHECKS — MANDATORY when `lessons.md` has the section
+
+What reviewers already had to say once. Read that section only, from the main checkout, not the whole file:
+
+```bash
+awk '/^## Contrôles de pré-review/{f=1;next} /^## /{f=0} f' {tracking_dir}/lessons.md
+```
+
+Ask every row of this diff. Most do not apply, one word is enough for those. For the others, give the `file:line` that answers the question, or a finding for §5. Pass the applicable rows to the agents.
+
+```markdown
+### Learned Checks
+- {row} — {n/a | ok `file:line` | finding}
+```
+
+---
+
 ## 2. EXPLORE (PARALLEL)
 
 Agents only, in **one message**, scaled to the scope — at least 2 per domain present. Use the guide's Exploration prompts. Generic defaults:
@@ -256,7 +274,7 @@ Skip only when the change has no read, write, context switch or navigation, and 
 
 ## 2.9 REFUTATION — MANDATORY for every Critical and Important
 
-Per review-evidence.md › Refute before you report. One subagent takes them all; light mode with one or two findings → your own second reading. §5 lists only what survived, and §9 says how many were dropped.
+First review-evidence.md › A fact outside the diff is read at its source, then › Refute before you report. One subagent takes them all; light mode with one or two findings → your own second reading. §5 lists only what survived, and §9 says how many were dropped.
 
 ---
 
@@ -324,6 +342,7 @@ It stores what the pre-review hook compares with the PR, and prints the line to 
 - **USE AGENTS**, route by path to the project's domain agent when it exists; correct generic agents' stack assumptions in every prompt
 - **READ THE EXISTING REVIEWS FIRST** — extend bot findings, never repeat them; an unresolved human blocking comment outranks anything you find
 - **PROVE THE TESTS CAN FAIL** (§2.7) — neuter, run, revert; a green test after the mutation is Blocking
+- **ASK THE LEARNED CHECKS** (§1.9) — a point a reviewer already made is never made twice
 - **WALK THE EDGE STATES** (§2.8) on whole files — offline, failure, late answer, context switch, history
 - **REFUTE** (§2.9) before reporting; only a counter-proof removes a finding
 - **EVIDENCE OR A QUESTION** — review-evidence.md applies to every finding

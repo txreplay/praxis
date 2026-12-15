@@ -27,7 +27,7 @@ A lost section fails silently: the skill runs on generic defaults and nobody not
 
 **Relative paths in `praxis.json` start from the folder that holds it** — the main checkout, even when the session runs in a worktree. The same goes for the praxis paths written inside the guide and the overlay: give agents absolute paths.
 
-**Worktrees**: `praxis.json` and `{tracking_dir}` are git-ignored, so they exist only in the main checkout, at `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`. From a worktree, read and write tracking files there — never create a `{tracking_dir}` inside the worktree.
+**Worktrees**: `praxis.json` and `{tracking_dir}` are git-ignored, so they exist only in the main checkout, at `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`. From a worktree, read and write tracking files **and specs** there, by absolute path — never in the worktree, even when it holds a copy of these folders (some tools make one at creation): that copy goes stale, and everything written in it is deleted with the worktree. The `keep-tracking-in-main.py` hook, when registered, refuses such a write and gives the right path.
 
 **Provider transport check**: Before any provider command, pick the transport per the provider file's Prerequisites — the connector (MCP) when its tools are available, else the CLI (e.g., `which jira`). If neither is available → stop with: "Ni connecteur ni CLI `{provider}` disponible. Voir le fichier provider pour l'installation."
 
@@ -62,7 +62,11 @@ Skills that only record (`praxis-commit`, `praxis-deploy`) never ask: unresolved
 - Epic file: `{tracking_dir}/{folder}/{EPIC_KEY}-{slug}.md`
 - Ticket file: `{tracking_dir}/{folder}/{TICKET_KEY}-{slug}.md`
 - Active ticket of the main checkout: `{tracking_dir}/.current` (JSON: `epic`, `ticket`, `folder`). Written only by `/praxis-start` and `/praxis-bug` on a classic branch; a worktree never writes it.
-- Lessons: `{tracking_dir}/lessons.md`
+- Lessons: `{tracking_dir}/lessons.md` — its « Contrôles de pré-review » section is read by every pre-review (see Review received, below)
+- Specs, plans and designs: `{plans_dir}` = `.claude/generated/plans/` **of the main checkout**, always written and read by absolute path:
+  ```bash
+  echo "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.claude/generated/plans"
+  ```
 
 ## Standalone tickets (epic = null)
 
@@ -186,6 +190,17 @@ No PR is opened on code that `/praxis-review` has not read, whichever skill wrot
 - **Skipped** only when the user says so in this session: prefix the command with `PRAXIS_SKIP_PRE_REVIEW=1`, the hook then asks them to confirm. The PR question and the report then carry « Pré-review sautée à ta demande ».
 
 The same holds before pushing fixes to a review received on an open PR: light mode, on the fixes.
+
+## Review received → a check for the next one
+
+A reviewer should not have to say the same thing twice. Whichever skill handles a review received on the user's PR, each **blocking or important** point the user accepts, and each question that led to a code change, is recorded once the fix is done. No question to ask: the file is local.
+
+1. Find the **cause**, not the symptom: « a late response overwrites a newer state », not « the settings page flickers ».
+2. A row of « Contrôles de pré-review » (`lessons.md`) has this cause → add the PR number to it. None → add a row, worded as a question any diff can be asked.
+3. **The PR had been pre-reviewed and the row already existed** → the check is read and does not work. Say so, and propose something that does: a measured check in the guide, a lint rule, a test helper.
+4. More than 25 rows → merge the closest ones, or move the stable ones to the guide.
+
+Nothing is recorded for a point the user contests and wins, nor for taste. `/praxis-learn pr=<n>` does this for a whole PR.
 
 ## 🛑 Destructive / public actions — always ask first
 

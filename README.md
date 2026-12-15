@@ -92,7 +92,7 @@ Skills are symlinked, so `git pull` in `~/praxis` updates every project. You can
 |---|---|
 | `praxis.json` | Values: ids, names, globs, URLs, branches, queries |
 | Overlay (`overlay`) | Prose per skill (`## praxis-qa`, `## praxis-watch-prs`, …): apps and ports, people and roles, past incidents behind a rule, code-readiness recipes, machine limits |
-| Review guide (`review.guide`) | Sections replacing the generic review defaults: `## Stack`, `## Routing` (path → domain → agent), `## Measured checks`, `## Edge states`, `## Exploration prompts`, `## i18n`, `## Verify`, `## Known local failures`… |
+| Review guide (`review.guide`) | Sections replacing the generic review defaults: `## Stack`, `## Routing` (path → domain → agent), `## Measured checks`, `## Edge states`, `## External facts`, `## Exploration prompts`, `## i18n`, `## Verify`, `## Known local failures`… |
 | Checklists, report template, activity list | Scoring criteria, report format, activities |
 
 The overlay adds to a skill; it never relaxes a human gate. Before committing to praxis itself, grep for anything that identifies your company.
@@ -136,7 +136,7 @@ Resolve and refresh (provider comments with attachments, PR states, feature-flag
 
 `/praxis-review` and `/praxis-review-pr` share [review-evidence.md](skills/references/review-evidence.md): read the ticket before judging intent, prove a path is reachable, execute an exploit rather than reason about it, run every suggested remedy, never state an unmeasured number. Agents explore and analyze in parallel; the orchestrator arbitrates.
 
-`/praxis-review` is the **pre-review**: no PR is opened without it ([common.md](skills/references/common.md) › Pre-review gate). It picks a light mode on small diffs, and in both modes runs the project's measured checks, proves the tests can fail, walks the [edge states](skills/references/edge-states.md) (offline, failure, late answer, context switch, browser history) and tries to refute its own findings.
+`/praxis-review` is the **pre-review**: no PR is opened without it ([common.md](skills/references/common.md) › Pre-review gate). It picks a light mode on small diffs, and in both modes runs the project's measured checks, proves the tests can fail, walks the [edge states](skills/references/edge-states.md) (offline, failure, late answer, context switch, browser history) and tries to refute its own findings. It also asks of every diff the checks learned from the reviews you received (`lessons.md`).
 
 ### Background watch
 
@@ -163,8 +163,10 @@ Dispatch pauses when you are away (latency of your last answer). State lives und
 - **`hooks/check-branch-matches-ticket.sh`** (PreToolUse, Bash) — refuses `git commit` / `git push` when the branch does not carry the active ticket or its epic; shared deploy branches from `praxis.json › deploy` are exempt.
 - **`hooks/block-session-links.sh`** (PreToolUse, Bash) — refuses any commit, push, PR or issue text carrying a Claude session link.
 - **`skills/praxis-review/scripts/pre-review-gate.py`** (PreToolUse, Bash) — refuses `gh pr create` when a file of the PR differs from what `/praxis-review` last recorded. Committing, rebasing without conflict and docs keep a review valid. `PRAXIS_SKIP_PRE_REVIEW=1 gh pr create …` asks the user to confirm instead. Silent in projects without a `praxis.json`.
+- **`hooks/keep-tracking-in-main.py`** (PreToolUse, Edit|Write and Bash) — refuses to write a plan or a tracking file inside a worktree, where it would be deleted with it, and gives the path to use in the main checkout.
+- **`skills/praxis-done/scripts/unsaved-tracking.sh <worktree>`** — lists the tracking files and specs that exist only in a worktree (exit 1). Call it from a `WorktreeRemove` hook before removing anything: these files are git-ignored, nothing else will warn you.
 
-Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with matcher `Bash`. Link the last one into `~/.claude/hooks/` and register it with an existence check: `python3` exits 2 on a missing file, which Claude Code reads as a refusal of every Bash command.
+Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with the matcher given above. Link `pre-review-gate.py` into `~/.claude/hooks/` and register it with an existence check: `python3` exits 2 on a missing file, which Claude Code reads as a refusal of every Bash command.
 
 ```json
 { "type": "command", "command": "test ! -f $HOME/.claude/hooks/pre-review-gate.py || python3 -I $HOME/.claude/hooks/pre-review-gate.py" }
@@ -183,7 +185,7 @@ Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with mat
 /praxis-ship               → gates → commit → PR (draft) → tracking
 /praxis-deploy             → shared test environment for QA
 /praxis-done               → gates → transition → next ticket
-/praxis-learn              → promote lessons
+/praxis-learn              → promote lessons (`pr=123`: turn a review received into pre-review checks)
 ```
 
 ### Standalone bug

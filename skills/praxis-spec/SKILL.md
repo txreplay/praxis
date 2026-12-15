@@ -9,7 +9,7 @@ argument-hint: name=<feature-name>
 
 Follow CLAUDE.md rules.
 
-**Output file:** `.claude/generated/plans/{$ARGUMENTS.name}_FEATURE.md` (uppercase)
+**Output file:** `{plans_dir}/{$ARGUMENTS.name}_FEATURE.md` (uppercase). `{plans_dir}` is in the **main checkout**, as an absolute path, also when the session runs in a worktree ([common.md](../references/common.md) › Paths and conventions).
 
 ## Ultra Think Strategy
 
@@ -95,7 +95,7 @@ Ask with AskUserQuestion: "Validate this architecture?"
 
 ## 4. WRITE SPEC FILE
 
-After validation, write complete spec to `.claude/generated/plans/{$ARGUMENTS.name}_FEATURE.md`.
+After validation, write complete spec to `{plans_dir}/{$ARGUMENTS.name}_FEATURE.md`, never inside a worktree: the folder is git-ignored and would be deleted with it. With praxis tracking, add its absolute path to the ticket file.
 
 Use the template structure from [templates/feature-spec-template.md](templates/feature-spec-template.md).
 
@@ -124,8 +124,8 @@ Structure:
 - Confirm file created
 - Summarize the phases
 - Indicate next steps:
-  - `/praxis-implement spec=.claude/generated/plans/[name]_FEATURE.md phase=1`
-  - `/praxis-implement spec=.claude/generated/plans/[name]_FEATURE.md phase=8`
+  - `/praxis-implement spec={plans_dir}/[name]_FEATURE.md phase=1`
+  - `/praxis-implement spec={plans_dir}/[name]_FEATURE.md phase=8`
 
 ---
 

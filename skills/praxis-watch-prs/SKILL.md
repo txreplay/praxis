@@ -180,7 +180,7 @@ gh api "repos/{repo}/issues/$N/comments?per_page=100" \
 
 Also read the request's chat thread as in 1.3b (`lastThreadTs`): a question asked there, by anyone but the user, is an incoming event like a GitHub comment.
 
-Exclude `$ME` and bots on every axis. Anything found → the `PushNotification` of step 5 (« #N : review de @x (CHANGES_REQUESTED, 3 commentaires) ») and a report entry sized to the event: who, event, count, substance of the blocking points. `lastSeenTs` advances **only after** reporting. Do not offer to answer, fix or push — this is a notification channel.
+Exclude `$ME` and bots on every axis. Anything found → the `PushNotification` of step 5 (« #N : review de @x (CHANGES_REQUESTED, 3 commentaires) ») and a report entry sized to the event: who, event, count, substance of the blocking points. A `CHANGES_REQUESTED` or a point marked blocking → the report entry ends with « à capitaliser après correction : `/praxis-learn pr=N` ». `lastSeenTs` advances **only after** reporting. Do not offer to answer, fix or push — this is a notification channel.
 
 #### 1.5b Re-request reviews when the user puts the label back
 

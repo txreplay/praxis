@@ -164,7 +164,7 @@ Phases follow the project's layers — data and domain first, entry points last.
 
 ```bash
 # Execute phase by phase
-/praxis-implement spec=.claude/generated/plans/[NAME]_FEATURE.md phase=1
-/praxis-implement spec=.claude/generated/plans/[NAME]_FEATURE.md phase=2
+/praxis-implement spec={plans_dir}/[NAME]_FEATURE.md phase=1
+/praxis-implement spec={plans_dir}/[NAME]_FEATURE.md phase=2
 # ... etc
 ```

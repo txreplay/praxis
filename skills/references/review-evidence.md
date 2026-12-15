@@ -59,6 +59,31 @@ Eight remedies came back corrected in three weeks, always the same way: the diag
 - **A replacement name gets a grep first** — the proposed name may already exist nearby, meaning something else.
 - Cannot run it → say « non exécuté, chemin tracé ci-dessous ».
 
+## A fact outside the diff is read at its source
+
+The diff, the local files and a document *about* the system are not the system. Most wrong review findings come from here: the reasoning was right, the fact it stood on was not. So for every finding, name the fact that is **not in the diff** and that must be true for it to hold, then read it where it lives:
+
+| The finding says | Read this | Not this |
+|---|---|---|
+| a translation key is missing or differs | the translation service | the local locale files, often a build artefact |
+| this value can occur, this case exists | a count on real data | the type, the schema, a sample configuration |
+| a limit will be hit (size, rate, length) | one real call on a test environment | a constant or a comment in an SDK |
+| nothing prevents it (permission, region, network) | the deployed policy, the infrastructure code | the application code alone |
+| it looks like this on screen | the theme the app really uses, overrides included | the library's default style |
+| the other service or the client does not handle it | the sister PR, at its head | the base branch |
+| the spec, the catalogue or the glossary says | the document **and** what contradicts it: code, data, a later decision | the document alone |
+| it exists nowhere else | the search, run on the head, output pasted | memory, an agent's summary |
+| nothing tests it | the line changed on the head and the tests run, still green | reading the specs, a traced path |
+| the product wants it otherwise | the ticket and its comments, the mock, the PR's deliberate choices | your own sense of the feature |
+
+- Judge the fact the finding **falls** without. A fact that only sets its severity does not block it: leave that part out, or say it was not checked.
+- **Read** → the finding shows it: a `file:line` at the head, a command and its output, a count.
+- **Not readable from here** (no access, no connector, production data) → it becomes a **Question** that names the missing fact: « Je n'ai pas pu vérifier X ; si X, alors Y ». Never a Bug nor an Issue, whatever the consequence would be. Ask for the fact that settles it (« combien d'établissements ont ce cas ? »), not for an opinion (« est-ce voulu ? »).
+- **The sister PR does not exist yet** → a Question to its future author, not a defect of this one.
+- Personal or production data stays out of the comment: a count is enough.
+
+The guide's `## External facts` section gives the project's sources and how to reach them.
+
 ## Unreachable defensive code is not dead code
 
 Never report a guard, a `throw` or a fallback as redundant because the current call graph cannot reach it. *« A defence in depth that the current call graph cannot reach is doing its job, not failing at it. »* The finding is **"this guard has no test"**, never **"this guard is useless"**.
