@@ -94,6 +94,8 @@ Run the verification commands per [common.md — Verification commands](../refer
 
 Check off completed items in the Execution Plan of the spec file.
 
+Last phase done → the next step is `/praxis-ship`, which runs the review before the PR. The user wants the PR without it → `/praxis-review mode=local` first ([common.md](../references/common.md) › Pre-review gate).
+
 ---
 
 ## Rules

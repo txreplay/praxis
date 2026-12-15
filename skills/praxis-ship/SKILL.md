@@ -10,8 +10,8 @@ Take the active ticket from "code written" to "PR open, tracking synced, CI watc
 
 ## References
 
-- [common.md](../references/common.md) — status model, paths, destructive-action gates
-- `praxis.json › ship` and the overlay's `## praxis-ship` section (see [watch.md](../references/watch.md) › The overlay) — QA targets, test context, review-request channel, translation workflow, machine limits. Nothing project-specific is written in this file.
+- [common.md](../references/common.md) — status model, paths, missing sections, pre-review gate, destructive-action gates
+- `praxis.json › ship` (missing → common.md) and the overlay's `## praxis-ship` section (see [watch.md](../references/watch.md) › The overlay) — QA targets, test context, review-request channel, translation workflow, machine limits. Nothing project-specific is written in this file.
 
 ## Iron rules
 
@@ -23,7 +23,7 @@ Take the active ticket from "code written" to "PR open, tracking synced, CI watc
 
 ## Stages
 
-Run in order. `skip=` removes a stage; the report says which were skipped.
+Run in order. `skip=` removes a stage; the report says which were skipped. `skip=review` is accepted when a pre-review record already covers HEAD (common.md); otherwise say that none does, and that the user's `skip=` is what lets the PR go without it.
 
 ### 0. Resolve & refresh
 
@@ -61,13 +61,13 @@ Four sources, each with its own verdict line in the report:
 
 Reviewer checklist first — this is what actually blocks on this repo:
 
-- **Falsifiability**: for each new or changed test, neutralise the production line it claims to cover, run the test, watch it fail, revert. Do it (stash or throwaway worktree), do not reason about it. A test that stays green is not coverage → rewrite it. The report carries the line « Mutations : {détectées}/{tentées} » with the test names; without that line the stage has not run.
+- **Falsifiability**: for each new or changed test, neutralise the production line it claims to cover, run the test, watch it fail, revert. Do it (file copied aside then restored, or throwaway worktree — never `git stash` or `git checkout --` over uncommitted work), do not reason about it. A test that stays green is not coverage → rewrite it. The report carries the line « Mutations : {détectées}/{tentées} » with the test names; without that line the stage has not run.
 - **Flag default path**: when the diff reads a flag, the OFF path is tested and behaves exactly like `main`.
 - **Canonical helpers**: for every helper written, `rg` the whole app source (the overlay may name the roots to search) for an existing one.
 - **Copy**: no hardcoded user-facing string; inline test bundles aligned with the canonical translation.
 - **Cache invalidation**: every mutation invalidates the queries of the current page **and** of the pages the user arrives from.
 
-Then `/praxis-review mode=local`. Apply the findings that are objectively right. A finding you disagree with goes in the report with the reason — never silently dropped.
+Then `/praxis-review mode=local base={BASE}`, whatever the size of the diff (it has a light mode) — unless a pre-review record already covers HEAD (common.md), for instance because `/praxis-fix` has just run it. It walks the edge states, runs the project's measured checks and refutes its own findings; its record in the ticket file is what stage 6 looks for. Apply the findings that are objectively right. A finding you disagree with goes in the report with the reason — never silently dropped.
 
 Then targeted checks on the affected projects:
 ```bash
@@ -89,6 +89,7 @@ Apply the machine limits listed in the overlay (heap size, test worker count) �
 ### 6. Push & PR
 
 0. **Session-link gate, before any push**: `git log --format=%B {BASE}..HEAD | grep -nE 'Claude-Session|claude\.ai/code'` must print nothing. A hit → reword those commits (rebase `-x` with a script that drops the line, then `rebase -f --committer-date-is-author-date` to restore dates), never push them. Same grep on the PR body file before `gh pr create` / `gh pr edit`.
+0b. **Pre-review gate** (common.md): the record covers HEAD, or stage 3 runs now. The hook, when registered, refuses `gh pr create` otherwise: run the review on the files it names, do not work around it. Never open the PR and promise the review for later.
 1. Behind `BASE` → rebase on `origin/{BASE}` (never merge), with `--committer-date-is-author-date`. On a stacked branch this is the parent branch, **not** `main` — rebasing on `main` breaks the stack until the parent PR is merged. Conflicts → stop and show.
 2. One question: « Je push et j'ouvre la PR (draft) ? » in `create` mode, « Je push ? » in `update` mode. `pr=ready` only when the user asked for it.
 3. `create`: `gh pr create --draft --base {BASE}` — title = commit subject, body from the template below. `update`: `gh pr edit <n> --body` with the refreshed template when the « Quoi » or « Comment tester » sections changed.
@@ -98,11 +99,13 @@ Apply the machine limits listed in the overlay (heap size, test worker count) �
 
 1. Ticket file: `Pull Request` field, Avancement `- {YYYY-MM-DD} : PR #{n} ouverte (draft) — {sha}`, Progression, epic row (common.md).
 2. Propose the transition to `review` (ask).
-3. Review request, right after `gh pr create` (`create` mode only): a chat **draft** (`slack_send_message_draft`, never sent) in `ship.review_request.channel`, with exactly two lines and nothing else:
-   ```
-   {FRONT|BACK} - {PR title}
-   {PR url}
-   ```
+3. Review request, after `gh pr create` (`create` mode only), per `ship.review_request.source`:
+   - `github_label` → the PR is ready when the user says so: ask, then `gh pr ready <n>` and `gh pr edit <n> --add-label {ship.review_request.label}` in two calls. No chat draft, the project's bot announces it.
+   - `slack` → a chat **draft** (`slack_send_message_draft`, never sent) in `ship.review_request.channel`, with exactly two lines and nothing else:
+     ```
+     {FRONT|BACK} - {PR title}
+     {PR url}
+     ```
    Then the Jira comment via `/praxis-post` if the user wants one.
 4. Close with the pointer for the next session (one session per phase): `/praxis-start {TICKET_KEY}` then `/praxis-watch-prs watch {pr}` for the review loop.
 
@@ -138,7 +141,8 @@ Apply the machine limits listed in the overlay (heap size, test worker count) �
 |---|---|
 | Implémentation | {n} phases / skipped |
 | Conformité | AC {x}/{y} · commentaires ✅ · Figma ✅ ({date}) · décisions ✅ |
-| Review | {n} findings appliqués, {m} écartés (raison ci-dessous) |
+| Review | {légère / complète} · {n} findings appliqués, {m} écartés (raison ci-dessous) |
+| États limites | {n} parcourus, {m} corrigés — {les états} |
 | Checks | typecheck ✅ lint ✅ test ✅ |
 | QA {target} | {x}/{y} AC · {n} écarts |
 | Commit / PR | one line per branch: {branch} · {sha} · #{n} ({draft / update}) · CI {verdict} |
@@ -149,7 +153,7 @@ Apply the machine limits listed in the overlay (heap size, test worker count) �
 - {each with the options and who decides}
 
 ### Brouillons (non envoyés)
-{Slack review draft: channel + the two lines}
+{review request: the label waiting for the go, or the Slack draft (channel + the two lines)}
 
 Prochaine session : `/praxis-start {TICKET_KEY}` → boucle de review.
 ```
@@ -159,6 +163,7 @@ Prochaine session : `/praxis-start {TICKET_KEY}` → boucle de review.
 | Thought | Reality |
 |---|---|
 | « La QA a été faite hier » | The Figma or the ticket may have moved since. Stage 2 re-fetches, stage 4 re-runs. |
+| « Le diff est petit, pas besoin de review » | It has a light mode. The PRs that skipped it are the ones that came back blocked. |
 | « Ce test est évidemment falsifiable » | Run the mutation. Reviewers do. |
 | « Commit puis push, c'est pareil » | Two gates, two answers. |
 | « Le flag est sûrement ON sur l'environnement cible » | Ask. A wrong guess ships a dark feature or an unfinished one. |

@@ -80,9 +80,9 @@ Skills are symlinked, so `git pull` in `~/praxis` updates every project. You can
 | `tracking_dir` | all | Local tracking files | `.claude/generated/praxis` |
 | `ticket_pattern` | all, hooks | Regex of ticket keys in branches, commits, PR titles | `[A-Z][A-Z0-9]+-\d+` |
 | `overlay` | all | Local markdown with project guidance, one section per skill | none |
-| `ship` | ship, qa | `qa_targets`, `test_context`, `review_request` channel | — |
+| `ship` | ship, qa | `qa_targets`, `test_context`, `review_request` (`source: slack` + `channel`, or `source: github_label` + `label`) | — |
 | `deploy` | deploy, qa, hooks | Shared test branch, deploy workflow, URL, other shared branches | — |
-| `review` | review, review-pr | Project review `guide`, per-domain `checklists`, `report_template` | generic defaults |
+| `review` | review, review-pr | Project review `guide`, per-domain `checklists`, `report_template` | asks; `{}` = generic defaults |
 | `watch` | watch* | Window, state dir, review channel, repo, scope globs, ticket query, budgets | — ([watch.md](skills/references/watch.md)) |
 | `report` | report | Activity list file and granularity | — |
 
@@ -92,7 +92,7 @@ Skills are symlinked, so `git pull` in `~/praxis` updates every project. You can
 |---|---|
 | `praxis.json` | Values: ids, names, globs, URLs, branches, queries |
 | Overlay (`overlay`) | Prose per skill (`## praxis-qa`, `## praxis-watch-prs`, …): apps and ports, people and roles, past incidents behind a rule, code-readiness recipes, machine limits |
-| Review guide (`review.guide`) | Sections replacing the generic review defaults: `## Stack`, `## Routing` (path → domain → agent), `## Exploration prompts`, `## i18n`, `## Verify`, `## Known local failures`… |
+| Review guide (`review.guide`) | Sections replacing the generic review defaults: `## Stack`, `## Routing` (path → domain → agent), `## Measured checks`, `## Edge states`, `## Exploration prompts`, `## i18n`, `## Verify`, `## Known local failures`… |
 | Checklists, report template, activity list | Scoring criteria, report format, activities |
 
 The overlay adds to a skill; it never relaxes a human gate. Before committing to praxis itself, grep for anything that identifies your company.
@@ -136,6 +136,8 @@ Resolve and refresh (provider comments with attachments, PR states, feature-flag
 
 `/praxis-review` and `/praxis-review-pr` share [review-evidence.md](skills/references/review-evidence.md): read the ticket before judging intent, prove a path is reachable, execute an exploit rather than reason about it, run every suggested remedy, never state an unmeasured number. Agents explore and analyze in parallel; the orchestrator arbitrates.
 
+`/praxis-review` is the **pre-review**: no PR is opened without it ([common.md](skills/references/common.md) › Pre-review gate). It picks a light mode on small diffs, and in both modes runs the project's measured checks, proves the tests can fail, walks the [edge states](skills/references/edge-states.md) (offline, failure, late answer, context switch, browser history) and tries to refute its own findings.
+
 ### Background watch
 
 Run `/loop /praxis-watch` in a dedicated session. Each pass, inside the configured window:
@@ -160,8 +162,9 @@ Dispatch pauses when you are away (latency of your last answer). State lives und
 - **SessionStart** (`--with-hook`) — loads the active ticket into every new session.
 - **`hooks/check-branch-matches-ticket.sh`** (PreToolUse, Bash) — refuses `git commit` / `git push` when the branch does not carry the active ticket or its epic; shared deploy branches from `praxis.json › deploy` are exempt.
 - **`hooks/block-session-links.sh`** (PreToolUse, Bash) — refuses any commit, push, PR or issue text carrying a Claude session link.
+- **`skills/praxis-review/scripts/pre-review-gate.py`** (PreToolUse, Bash) — refuses `gh pr create` when a file of the PR differs from what `/praxis-review` last recorded. Committing, rebasing without conflict and docs keep a review valid. `PRAXIS_SKIP_PRE_REVIEW=1 gh pr create …` asks the user to confirm instead. Silent in projects without a `praxis.json`.
 
-Register the two guards in `.claude/settings.json` under `hooks.PreToolUse` with matcher `Bash`.
+Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with matcher `Bash` (the last one as `python3 -I <path>`).
 
 ## Typical workflows
 
@@ -182,7 +185,7 @@ Register the two guards in `.claude/settings.json` under `hooks.PreToolUse` with
 ### Standalone bug
 
 ```
-/praxis-bug KEY-31982 → /praxis-fix → /praxis-ship → /praxis-done
+/praxis-bug KEY-31982 → /praxis-fix (pre-review included) → /praxis-ship → /praxis-done
 ```
 
 ### Review loop

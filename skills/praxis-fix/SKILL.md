@@ -138,6 +138,7 @@ Ask with AskUserQuestion: "Approve this approach?"
 - Follow patterns from exploration
 - No hardcoded values
 - Complete error handling
+- Decide the edge states while coding, not in review: go through [edge-states.md](../references/edge-states.md) for the rows this change triggers, and write the test of each one that can show a false value or lose data
 
 For significant UI, use a frontend-design skill if one is installed.
 
@@ -149,7 +150,17 @@ Run the verification commands per [common.md — Verification commands](../refer
 
 ---
 
-## 8. SUMMARY
+## 8. PRE-REVIEW (BLOCKING)
+
+Once the checks of §7 are green, run `/praxis-review mode=local` with the Skill tool — a real run, not your own summary of the diff: you wrote this code, you are the last one to see what it misses. It picks its light mode by itself on a small diff.
+
+Its own validation question stays (which fixes to apply). After the fixes, re-run §7.
+
+Skip only when the diff is docs or config alone, or when the user says so in this session; write which in the summary. No PR is opened without it ([common.md](../references/common.md) › Pre-review gate).
+
+---
+
+## 9. SUMMARY
 
 ```markdown
 ## Complete
@@ -163,6 +174,9 @@ Run the verification commands per [common.md — Verification commands](../refer
 ### Changes Made
 - `path/to/file` - [change]
 
+### Pre-review
+[mode] · [n] findings fixed, [m] dropped with the reason · mutations [detected]/[tried]
+
 ### Testing Recommendation
 - [How to verify]
 ```
@@ -175,4 +189,5 @@ Run the verification commands per [common.md — Verification commands](../refer
 - **EXPLORE SECOND** - never assume, always investigate
 - **ROOT CAUSE** (bug mode) - fix the cause, not the symptom
 - **VALIDATE IS BLOCKING** - NEVER implement without explicit user approval
+- **PRE-REVIEW IS BLOCKING** - `/praxis-review` runs before the summary, and before any PR
 - **STAY IN SCOPE** - change only what's needed

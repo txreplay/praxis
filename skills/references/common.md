@@ -9,9 +9,23 @@ Every skill starts with:
 3. Read `site` → use for URLs in templates
 4. Read `tracking_dir` (default: `.claude/generated/praxis`)
 5. Read `ticket_pattern` (default: `[A-Z][A-Z0-9]+-\d+`) — the regex for ticket keys in branches, commits and PR titles
-6. Optional sections: `overlay`, `ship`, `watch` (see [watch.md](watch.md)), `review` (`guide`, `checklists`, `report_template` — see `praxis-review`)
+6. Optional sections: `overlay`, `ship`, `deploy`, `report`, `watch` (see [watch.md](watch.md)), `review` (`guide`, `checklists`, `report_template` — see `praxis-review`)
 
 If `praxis.json` is missing → ask the user to create one.
+
+### A missing section is said, never worked around
+
+A lost section fails silently: the skill runs on generic defaults and nobody notices for weeks. So, before the first step, each skill checks the sections it names:
+
+| State | What to do |
+|---|---|
+| Section present, every file it points to exists | go on |
+| Section present, a file it points to does not exist | **stop**: « `praxis.json › {key}` pointe vers {path}, introuvable. » |
+| Section absent | **stop and ask once**: « Section `{key}` absente de praxis.json (voir praxis.example.json). Je continue avec les défauts génériques ? » |
+| Section present and empty (`"review": {}`) | the project chose the generic defaults: go on, no question |
+| Nobody to answer (subagent, `/loop` pass) | go on with the defaults, and make it the **first line** of the report |
+
+**Relative paths in `praxis.json` start from the folder that holds it** — the main checkout, even when the session runs in a worktree. The same goes for the praxis paths written inside the guide and the overlay: give agents absolute paths.
 
 **Worktrees**: `praxis.json` and `{tracking_dir}` are git-ignored, so they exist only in the main checkout, at `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"`. From a worktree, read and write tracking files there — never create a `{tracking_dir}` inside the worktree.
 
@@ -162,6 +176,17 @@ Created by `/praxis-sync`, after **Commentaires**:
 
 Best-effort (skip if MCP unavailable).
 
+## Pre-review gate — before any `gh pr create`
+
+No PR is opened on code that `/praxis-review` has not read, whichever skill wrote it (`/praxis-fix`, `/praxis-implement`, `/praxis-ship`) and even when the user only says « ouvre la PR ». The cost is kept low by its light mode, not by skipping it.
+
+- **Proof** — the record `/praxis-review` writes last (its §9): a fingerprint of each changed file, and the Avancement line `Pré-review — {short sha} — {légère|complète} — {n} corrigés, {m} écartés`.
+- **Enforced** by the `pre-review-gate.py` hook when it is registered (README › Hooks): it refuses `gh pr create` and names the files that changed since. Blocked → review those files, never write a record without a review, never open the PR another way (API, browser).
+- **Still valid** when the code changed since `{short sha}` is only the commit of what was reviewed, a rebase without conflict, or docs. The fixes of the review are covered, since the record is written after them. Otherwise re-run it on what changed: `/praxis-review commit={sha}` or `mode=local`.
+- **Skipped** only when the user says so in this session: prefix the command with `PRAXIS_SKIP_PRE_REVIEW=1`, the hook then asks them to confirm. The PR question and the report then carry « Pré-review sautée à ta demande ».
+
+The same holds before pushing fixes to a review received on an open PR: light mode, on the fixes.
+
 ## 🛑 Destructive / public actions — always ask first
 
 These actions affect shared state or are user-visible and **must NEVER be executed without explicit, specific authorization from the user**, even in auto mode:
@@ -170,7 +195,7 @@ These actions affect shared state or are user-visible and **must NEVER be execut
 | ---------------------------------------------- | ------------------------------------------------------- |
 | Provider comment (connector or CLI)            | Display the FULL drafted comment, wait for "poste"/"ok" |
 | `git push` (any remote)                        | Ask before pushing, even on a feature branch            |
-| `gh pr create` / `gh pr merge` / `gh pr close` | Ask before creating or changing any PR                  |
+| `gh pr create` / `gh pr merge` / `gh pr close` | Ask before creating or changing any PR; creation also needs the pre-review gate above |
 | Provider transition to `done`                  | Ask before transitioning to Done/Closed                 |
 | Closing / deleting a remote branch             | Ask before any remote deletion                          |
 
@@ -191,4 +216,5 @@ Prefixed variants:
 - `**Lesson** — {summary} (voir lessons.md)`
 - `Triage — Taille {S/M/L}, {N} fichiers, workflow {type}`
 - `Vérification couverture — {X}/{Y} critères couverts`
+- `Pré-review — {short sha} — {légère|complète} — {n} corrigés, {m} écartés`
 - `Ticket passé en {statut}`

@@ -24,6 +24,18 @@ Default template. A project can replace it with `praxis.json › review.report_t
 ### Issues Found
 - [count] Critical · [count] Important · [count] Minor · [count] Open questions
 
+### Mode
+- [light / full] · passes skipped: [list or "none"] · context unavailable: [list or "none"]
+
+### Measured Checks
+- `[command]` — [n] signals: [k] confirmed, [m] dropped, or « non mesuré : [why] »
+
+### Edge States
+- [n] walked, [m] without a test, [k] findings
+
+### Refutation
+- [n] findings dropped, each with its counter-proof
+
 ### Falsifiability
 - [count] assertions proven falsifiable (mutation run + reverted)
 - [count] traced only, not run — [why]

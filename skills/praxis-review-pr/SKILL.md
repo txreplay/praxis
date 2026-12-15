@@ -10,7 +10,8 @@ argument-hint: "<pr-number|github-url|chat-url> [more-prs] [scope=frontend|backe
 
 - [review-evidence.md](../references/review-evidence.md) — ticket context, reachability, executed exploits, remedies, evidence discipline, agent reconciliation, comment hygiene, user-facing strings. **Every finding must satisfy it.**
 - [templates/pr-comments.md](templates/pr-comments.md) — output format and evidence bar
-- **Project review guide** — `praxis.json › review.guide` when set. Its sections are authoritative for project facts: stack, domain routing, review bots and known noise, i18n rules (locale roots, source of truth, escape marker), test tiers. Read the sections the diff touches.
+- [common.md](../references/common.md) › « A missing section is said, never worked around » — check `praxis.json › review` before step 1, from the main checkout when in a worktree. Run by a watch pass or as a subagent: go on, and make « Guide de review absent » the first line of the report.
+- **Project review guide** — `praxis.json › review.guide`. Its sections are authoritative for project facts: stack, domain routing, review bots and known noise, i18n rules (locale roots, source of truth, escape marker), test tiers, measured checks (run them on the fetched head, they need no checkout). Read the sections the diff touches.
 
 ## Non-negotiable rules
 

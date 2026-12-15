@@ -92,6 +92,16 @@ Agents disagree, and an unarbitrated finding is how a false positive lands on so
 
 Report the conclusion, not the arbitration.
 
+## Refute before you report
+
+Confirming a finding is easy for whoever wrote it. So every Critical and Important gets a separate attempt to **break** it, by a subagent that receives the claim, its trace and the paths, not your conclusion — or by a second reading of your own when there are only one or two.
+
+1. Reachable from a real entry point? Guarded one call further, or by the caller?
+2. Does the base already fail the same way, **with the same consequence**? Then it is existing debt. But when the change makes it invisible, more frequent or destructive (a field now hidden that is still cleared, a harmless read that now feeds a save), it belongs to this change.
+3. Named as intended by the ticket, the spec or a rules file — this exact case, not a sentence that could cover it? Ticket not readable → a scope finding becomes a Question that says so.
+
+**Only a counter-proof removes a finding**: the `file:line` of the guard, the base failing the same way, or the sentence naming the case. « C'est rare », « aucun lien n'y mène » (the address bar, a bookmark and the browser history are entry points), « les voisins font pareil », a test asserting the current behaviour, two documents that disagree, or a PR description are not counter-proofs: they lower the severity or turn the finding into a Question.
+
 ## Comment hygiene (added or modified comments only)
 
 A comment is either useless, or the signal that better code should be written; the documentation of a feature is its tests.
