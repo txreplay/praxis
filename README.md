@@ -164,7 +164,11 @@ Dispatch pauses when you are away (latency of your last answer). State lives und
 - **`hooks/block-session-links.sh`** (PreToolUse, Bash) — refuses any commit, push, PR or issue text carrying a Claude session link.
 - **`skills/praxis-review/scripts/pre-review-gate.py`** (PreToolUse, Bash) — refuses `gh pr create` when a file of the PR differs from what `/praxis-review` last recorded. Committing, rebasing without conflict and docs keep a review valid. `PRAXIS_SKIP_PRE_REVIEW=1 gh pr create …` asks the user to confirm instead. Silent in projects without a `praxis.json`.
 
-Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with matcher `Bash` (the last one as `python3 -I <path>`).
+Register the guards in `.claude/settings.json` under `hooks.PreToolUse` with matcher `Bash`. Link the last one into `~/.claude/hooks/` and register it with an existence check: `python3` exits 2 on a missing file, which Claude Code reads as a refusal of every Bash command.
+
+```json
+{ "type": "command", "command": "test ! -f $HOME/.claude/hooks/pre-review-gate.py || python3 -I $HOME/.claude/hooks/pre-review-gate.py" }
+```
 
 ## Typical workflows
 
