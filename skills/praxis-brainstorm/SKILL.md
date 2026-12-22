@@ -51,7 +51,7 @@ Start by understanding the current project context, then ask questions one at a 
 - Each rule becomes a use case behavior, each example becomes a test case
 - Surface questions/edge cases as you go
 - Keep examples concrete with real values (names, dates, amounts)
-- **IMPORTANT:** Include the example mapping summary in the design document (required for writing-plans)
+- Include the example mapping summary in the design document: the plan splits its tasks from it
 
 **Presenting the design (behavior-first):**
 
@@ -74,7 +74,7 @@ Start by understanding the current project context, then ask questions one at a 
 
 - Write the validated design to `{plans_dir}/YYYY-MM-DD-<topic>-design.md`, with `{plans_dir}` in the main checkout even from a worktree ([common.md](../references/common.md) › Paths and conventions)
 - The design document should be structured behavior-first: behaviors and example mapping up front, architecture as supporting context
-- **Include the full example mapping in the design document** — this is the primary input for writing-plans, which splits tasks by behavior
+- **Include the full example mapping in the design document** — this is the primary input for `/praxis-spec`, which splits tasks by behavior
 
 **Implementation (if continuing):**
 
@@ -83,12 +83,12 @@ Ask: "Design validated. How do you want to implement?"
 Offer these two options:
 
 1. **Write implementation plan** (Recommended for large/complex features)
-   - Uses writing-plans skill
+   - Uses `/praxis-spec`
    - Detailed step-by-step tasks with exact file paths
    - Good for: multi-day work, team handoff, stakeholder visibility
 
 2. **Implement with TDD directly** (Recommended for exploration/smaller features)
-   - Uses tdd skill
+   - Uses `/praxis-tdd`
    - Let design emerge from tests, one test at a time
    - Good for: unclear requirements, refactoring, when you want flexibility
    - Baby steps with confirmation at each step
@@ -101,7 +101,7 @@ When brainstorming a feature for a **BFF (Backend for Frontend)** that is a pure
 - **Testing approach**: Integration tests at the controller level with MSW mocking the microservice HTTP calls (not unit tests per layer, not InMemoryProvider fakes)
 - **Design is simpler**: Focus on DTO shape, error mapping (microservice errors → BFF HTTP statuses), and auth guard
 
-This does NOT apply to microservices themselves (a microservice keeps outside-in TDD with fakes).
+This does not apply to microservices themselves (a microservice keeps outside-in TDD with fakes).
 
 ## Key Principles
 

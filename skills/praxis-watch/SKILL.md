@@ -4,7 +4,7 @@ description: Use when the user wants one background session watching both the PR
 argument-hint: "[state] [prs <args…>] [tickets <args…>]"
 ---
 
-**YOU ARE EXECUTING THE `/praxis-watch` SKILL.** One pass = one `praxis-watch-prs` pass, then — at most every `watch.tickets.interval_sec` — one `praxis-watch-tickets` pass, then **one** report and **one** next-pass decision.
+One pass = one `praxis-watch-prs` pass, then — at most every `watch.tickets.interval_sec` — one `praxis-watch-tickets` pass, then **one** report and **one** next-pass decision.
 
 ## References
 

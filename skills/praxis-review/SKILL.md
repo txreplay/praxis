@@ -4,8 +4,6 @@ description: Universal code review - auto-detects scope from git changes, spec, 
 argument-hint: "[light|full] [base=ref] [scope=front|back|all] [feature=name] [spec=path] [mode=pushed|local] [commit=hash] [no-simplify] [no-comment-pass] [no-factor-pass]"
 ---
 
-**YOU ARE EXECUTING THE `/praxis-review` SKILL.** Follow ALL instructions step by step — this is a workflow, not a freeform conversation. Think carefully. Follow CLAUDE.md rules.
-
 ## References
 
 - [common.md](../references/common.md) — loading `praxis.json`, what to do when a section is missing, the pre-review gate this skill serves.
@@ -39,9 +37,9 @@ argument-hint: "[light|full] [base=ref] [scope=front|back|all] [feature=name] [s
 
 A project agent named by the guide but missing from the session → the generic one, **with the area documentation the guide names**, and one line in §9 so the guide gets corrected.
 
-## Critical Instruction
+## Who reads the code
 
-**Use the Agent tool with `subagent_type` to analyze. Never read or analyze code files directly yourself** — except the line-precise mechanical passes (§1.6, §1.7), confirming a measured signal (§1.8), the second reading of §2.9 and verifying a contested claim. Agents do the heavy lifting; you orchestrate and aggregate.
+Analysis goes to agents (Agent tool with `subagent_type`): this session often wrote the code, and a fresh context sees what it no longer does. You orchestrate and aggregate. Read files yourself only for the line-precise mechanical passes (§1.6, §1.7), confirming a measured signal (§1.8), the second reading of §2.9 and verifying a contested claim.
 
 Generic agents: `explore-codebase`, `explore-docs`, `backend-code-optimizer`, `frontend-code-reviewer`. Project agents come from the guide's Routing; when one is unavailable, fall back to the generic one and say so. Always correct a generic agent's built-in stack assumptions in the prompt with the guide's Stack.
 
@@ -133,7 +131,7 @@ Skip on `no-comment-pass`, or no relevant files.
 
 ---
 
-## 1.7 FACTORIZATION PASS (copy-paste inside the diff) — MANDATORY
+## 1.7 FACTORIZATION PASS (copy-paste inside the diff)
 
 Reviewers repeatedly catch the same block written several times in one PR. §2 looks for code that duplicates **existing** helpers; this pass looks for code the diff duplicates **with itself** and with the lines next to what it touched. Report it even when it finds nothing.
 
@@ -182,7 +180,7 @@ Every `[FACTOR]` goes to §5. Skip on `no-factor-pass` (say so in §9) or only c
 
 ---
 
-## 1.8 MEASURED CHECKS — MANDATORY when the guide lists some
+## 1.8 MEASURED CHECKS — when the guide lists some
 
 Run the guide's Measured checks that match the changed files, **before** the exploration and analysis agents (§2 onwards), and paste their output into the agents' prompts. What a script can see is not left to a reading.
 
@@ -197,7 +195,7 @@ Run the guide's Measured checks that match the changed files, **before** the exp
 
 ---
 
-## 1.9 LEARNED CHECKS — MANDATORY when `lessons.md` has the section
+## 1.9 LEARNED CHECKS — when `lessons.md` has the section
 
 What reviewers already had to say once. Read that section only, from the main checkout, not the whole file:
 
@@ -235,11 +233,11 @@ Full path traced from entry point to data layer? A reference implementation foun
 
 ---
 
-## 2.6 DEEP ANALYSIS (PARALLEL) — MANDATORY
+## 2.6 DEEP ANALYSIS (PARALLEL)
 
 One agent per active domain key from §1, in **one message**, each with spec context and the aggregated exploration results, scoring against the domain's checklist (`review.checklists`) and returning Critical / Important / Nice-to-have with `file:line`. The guide's Deep analysis dispatch decides the agents, the extra audits (e.g. a frontend guidelines audit with its own score), and their prompts.
 
-**User-facing strings** — mandatory whenever front files are touched: review-evidence.md › Hardcoded user-facing strings, with the guide's i18n facts.
+**User-facing strings** — whenever front files are touched: review-evidence.md › Hardcoded user-facing strings, with the guide's i18n facts.
 
 Skip: `scope=front` → no backend agents; `scope=back` → no frontend agents; empty domains skipped; nothing changed → report « No files to review » and stop; only generated agent configs → do not review the content, report they must be reverted in favour of their canonical source.
 
@@ -247,7 +245,7 @@ Integrate: scores → §4; guideline violations and string findings → §4 and 
 
 ---
 
-## 2.7 FALSIFIABILITY CHECK — MANDATORY when the diff touches tests
+## 2.7 FALSIFIABILITY CHECK — when the diff touches tests
 
 **A test that cannot fail is not coverage** — the most frequent blocking finding in review. Skip only if the diff adds no test **and** no behaviour.
 
@@ -266,13 +264,13 @@ Integrate: scores → §4; guideline violations and string findings → §4 and 
 
 ---
 
-## 2.8 EDGE STATES — MANDATORY when the diff reads, writes or navigates
+## 2.8 EDGE STATES — when the diff reads, writes or navigates
 
 Walk [edge-states.md](../references/edge-states.md) with the guide's Edge states facts: pick the rows the change triggers, read the **whole** touched files, and fill its table. In full mode, one dedicated agent per domain; in light mode, part of the single agent's prompt.
 
 Skip only when the change has no read, write, context switch or navigation, and say so in §9.
 
-## 2.9 REFUTATION — MANDATORY for every Critical and Important
+## 2.9 REFUTATION — for every Critical and Important
 
 First review-evidence.md › A fact outside the diff is read at its source, then › Refute before you report. One subagent takes them all; light mode with one or two findings → your own second reading. §5 lists only what survived, and §9 says how many were dropped.
 
@@ -339,17 +337,8 @@ It stores what the pre-review hook compares with the PR, and prints the line to 
 
 ## Rules
 
-- **USE AGENTS**, route by path to the project's domain agent when it exists; correct generic agents' stack assumptions in every prompt
-- **READ THE EXISTING REVIEWS FIRST** — extend bot findings, never repeat them; an unresolved human blocking comment outranks anything you find
-- **PROVE THE TESTS CAN FAIL** (§2.7) — neuter, run, revert; a green test after the mutation is Blocking
-- **ASK THE LEARNED CHECKS** (§1.9) — a point a reviewer already made is never made twice
-- **WALK THE EDGE STATES** (§2.8) on whole files — offline, failure, late answer, context switch, history
-- **REFUTE** (§2.9) before reporting; only a counter-proof removes a finding
-- **EVIDENCE OR A QUESTION** — review-evidence.md applies to every finding
-- **MEASURE** — scores per domain; **PRIORITIZE** Critical > Important > Nice-to-have; a lint rule set to `error` is Critical (it fails the build)
-- **SIMPLIFY**, **STRIP USELESS COMMENTS**, **FACTOR WHAT THE DIFF REPEATS** — over-extraction is a finding too
-- **FIX WHAT YOU FIND** after approval; **MINIMAL CHANGES**; **NEVER TOUCH GENERATED FILES**
-- **ASK ABOUT FLAGS** — never assume a flag's state, always establish its default
-- **CHECK ALL LOCALES**; **ROLE OVER `data-testid`** when the component exposes a role and an accessible name
-- **VERIFY TARGETED, THEN READ CI**
-- Plus the guide's `## Rules`
+- A lint rule set to `error` is Critical: it fails the build.
+- Over-extraction is a finding too, not only duplication.
+- Prefer a role query over `data-testid` when the component exposes a role and an accessible name.
+- Check every locale when a string changes.
+- Plus the guide's `## Rules`.

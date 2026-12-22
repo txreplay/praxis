@@ -13,16 +13,16 @@ Put the real paths into every agent prompt below — `[backend paths]`, `[fronte
 
 ## Launch in parallel
 
-All agents in **one message**, scaled to the task:
+A target you already know, or a handful of files: read them yourself, no agent. Beyond that, all agents in **one message**, scaled to the task:
 
 | Scope | Backend agents | Frontend agents |
 |-------|---------------|-----------------|
-| Single file fix | 1 | 1 |
+| Single-layer fix, location unknown | 1 | 1 |
 | Single-layer feature | 2 | 2 |
 | Multi-layer feature | 2–3 | 2–3 |
 | Cross-cutting / large feature | 3–4 | 3–4 |
 
-### Backend (min 2 when backend is in scope, split by concern)
+### Backend (split by concern)
 
 1. **Domain & data shapes** — `explore-codebase`: "Find the entities, models, DTOs/schemas and validation related to [feature] in [backend paths]."
 2. **Business logic** — `explore-codebase`: "Find the services / use cases / handlers that implement [feature] in [backend paths]. Read their dependencies and error handling."
@@ -30,7 +30,7 @@ All agents in **one message**, scaled to the task:
 4. **Data access & integrations** — `explore-codebase`: "Find the repositories / ORM queries, external API clients and config used by [feature] in [backend paths]."
 5. **Closest existing feature** — `explore-codebase`: "Find the most similar existing feature to [feature] in [backend paths]. I need to replicate its patterns."
 
-### Frontend (min 2 when frontend is in scope, split by concern)
+### Frontend (split by concern)
 
 1. **Components & UI** — `explore-codebase`: "Find the components related to [feature] in [frontend paths]. Check props, state, and which design-system components they use."
 2. **Data & state** — `explore-codebase`: "Find the hooks, data-fetching calls (e.g. React Query) and state related to [feature] in [frontend paths]."
@@ -48,7 +48,7 @@ All agents in **one message**, scaled to the task:
 
 ## Post-exploration check
 
-Do not proceed with incomplete context:
+A gap here turns into a guess in the plan. Close each one first:
 
 1. **Full path traced?** Entry point → logic → data access (backend); route → data hook → API → component (frontend). Gaps → a targeted `explore-codebase`.
 2. **Reference implementation found?** If not → `explore-codebase`.

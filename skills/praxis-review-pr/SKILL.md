@@ -4,8 +4,6 @@ description: Review a GitHub PR and produce GitHub-ready review comments with fi
 argument-hint: "<pr-number|github-url|chat-url> [more-prs] [scope=frontend|backend|all] [full]"
 ---
 
-**YOU ARE EXECUTING THE `/praxis-review-pr` SKILL.** Follow ALL instructions below step by step. Think carefully. Follow CLAUDE.md rules.
-
 ## References
 
 - [review-evidence.md](../references/review-evidence.md) — ticket context, reachability, executed exploits, remedies, evidence discipline, agent reconciliation, comment hygiene, user-facing strings. **Every finding must satisfy it.**
@@ -15,13 +13,13 @@ argument-hint: "<pr-number|github-url|chat-url> [more-prs] [scope=frontend|backe
 
 ## Non-negotiable rules
 
-- **READ-ONLY on the user's checkout** — never modify a file, never `git checkout` there, never apply a fix. The deliverable is a review, not a patch.
+- **Read-only on the user's checkout** — never modify a file, never `git checkout` there, never apply a fix. The deliverable is a review, not a patch.
 - **A throwaway worktree is allowed, and is how you earn the right to assert a mutation.** `git worktree add /tmp/wt-<pr> <sha>`, run the suite and the mutations there, paste the failing test and its output, then **delete the worktree and say so**.
-- **NEVER post, approve, or request changes without explicit user confirmation** (step 10), even when the review finds nothing.
-- **ALWAYS pass `--repo owner/name`** to every `gh` call — `gh` silently defaults to the cwd remote.
+- **Post, approve or request changes only after the user's explicit confirmation** (step 10), even when the review finds nothing: it is published under their name.
+- **Pass `--repo owner/name`** to every `gh` call — `gh` silently defaults to the cwd remote.
 - **Review comments are written in French.** Code, identifiers and code blocks stay as-is.
 - **Every finding carries evidence** — a source line read, a type resolved, a runtime result. Library behaviour is checked against the installed version in `node_modules`. Unproven findings are dropped, not softened.
-- **USE AGENTS** for exploration and analysis; you orchestrate, aggregate and arbitrate. Reading the diff or a specific file yourself is expected when verifying a claim or pinning a line.
+- **Agents** do the exploration and the analysis; you orchestrate, aggregate and arbitrate. Reading the diff or a specific file yourself is expected when verifying a claim or pinning a line.
 
 ## Tool Strategy
 

@@ -5,20 +5,6 @@ model: opus
 argument-hint: <issue or task description>
 ---
 
-**YOU ARE EXECUTING THE `/praxis-fix` SKILL.** The user triggered this skill. Follow ALL instructions below step by step. Do NOT treat this as a freeform conversation - execute the skill workflow.
-
-Follow CLAUDE.md rules for Clean Architecture.
-
-## Ultra Think Strategy
-
-Ultra think before each phase transition:
-- After clarification: ensure you fully understand the issue/task
-- After exploration results: reflect on completeness before analyzing
-- Before implementation: consider edge cases, patterns to follow, potential issues
-- After validation: ensure the approach addresses root cause (bug) or requirements (change)
-
----
-
 ## 1. PARSE & DETECT MODE
 
 From: `$ARGUMENTS`
@@ -37,7 +23,7 @@ Extract:
 
 ## 2. CLARIFY
 
-Use AskUserQuestion to clarify before exploration:
+Ask with AskUserQuestion only what the request, the ticket and the code do not answer, and whose answer changes the fix. Typical gaps:
 
 ### If Bug Mode (if not specified)
 - Can you reproduce? Steps to reproduce?
@@ -55,13 +41,13 @@ Use AskUserQuestion to clarify before exploration:
 - Permissions: who can perform? Data access rules?
 - Scope: backend/frontend/both? Database changes?
 
-Do not proceed until the issue/task is fully understood.
+Nothing open → go on without a question.
 
 ---
 
 ## 3. EXPLORE (PARALLEL)
 
-Follow [exploration.md](../references/exploration.md): find where the code lives, launch the agents in one message, then run its post-exploration check. Do NOT proceed with incomplete context.
+Follow [exploration.md](../references/exploration.md): find where the code lives, launch the agents in one message, then run its post-exploration check.
 
 ---
 
@@ -116,20 +102,16 @@ Follow [exploration.md](../references/exploration.md): find where the code lives
 
 ## 5. VALIDATE (BLOCKING)
 
-**MANDATORY**: You MUST wait for user approval before ANY implementation.
-
-Ask with AskUserQuestion: "Approve this approach?"
+The user picks the approach before any code is written: a wrong root cause costs more to unpick than a question. Ask with AskUserQuestion: "Approve this approach?"
 - "Implement"
 - "Investigate more"
 - "Modify approach"
-
-**DO NOT proceed to implementation without explicit user selection.**
 
 ---
 
 ## 6. IMPLEMENT
 
-**ONLY after user approval**, implement:
+Once approved, implement:
 1. Backend changes first (Domain -> Application -> Infrastructure -> Presentation)
 2. Frontend changes second (Types -> API -> Hooks -> Components -> Pages)
 
@@ -184,14 +166,3 @@ Skip only when the diff is docs or config alone, or when the user says so in thi
 ### Testing Recommendation
 - [How to verify]
 ```
-
----
-
-## Rules
-
-- **CLARIFY FIRST** - fully understand before exploring
-- **EXPLORE SECOND** - never assume, always investigate
-- **ROOT CAUSE** (bug mode) - fix the cause, not the symptom
-- **VALIDATE IS BLOCKING** - NEVER implement without explicit user approval
-- **PRE-REVIEW IS BLOCKING** - `/praxis-review` runs before the summary, and before any PR
-- **STAY IN SCOPE** - change only what's needed

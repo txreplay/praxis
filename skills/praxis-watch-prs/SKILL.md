@@ -4,7 +4,7 @@ description: Use when the user wants the team's PR review-request channel watche
 argument-hint: "[status] [stop <pr>] [force <pr>] [watch <pr>…] [unwatch <pr>] [chained]"
 ---
 
-**YOU ARE EXECUTING THE `/praxis-watch-prs` SKILL.** This is **one pass**, not a daemon. Do the pass, report, stop.
+This is **one pass**, not a daemon. Do the pass, report, stop.
 
 ## References
 
@@ -16,11 +16,11 @@ Load config per common.md, then `watch.prs` and the overlay's `## praxis-watch-p
 
 ## Non-negotiable rules
 
-- **NEVER post anything without explicit user confirmation** — not a review, not a GitHub comment, not an approval, not a chat message. `AskUserQuestion` every time, even when the review is empty.
+- **Post nothing without explicit user confirmation**, because it goes out under their name — not a review, not a GitHub comment, not an approval, not a chat message. `AskUserQuestion` every time, even when the review is empty.
 - **Three carve-outs, and only three: the 👀 reaction** of step 4, the **chat status reactions** of 1.7 (only when `watch.prs.chat_reactions` is set), and the **review re-request** of 1.5b (only when `watch.prs.rerequest_on_label` is set). The 👀 carries no judgement — it says "someone picked this up". A chat status reaction only mirrors a review the user already confirmed on GitHub. A re-request only repeats, on the user's own PR, a request the user already made by putting the label back. Nothing else inherits these exceptions.
-- **NEVER post a message in the chat channel**, and never propose it. Apart from the status reactions of 1.7, the channel is read-only here.
+- **No message in the chat channel**, and never propose one. Apart from the status reactions of 1.7, the channel is read-only here.
 - **Launching a review needs no approval** when the PR is in scope — except stacked PRs (step 3.4).
-- **READ-ONLY on the user's checkout.** No file modified, no branch checked out, no fix applied. `gh pr diff` to read the diff.
+- **Read-only on the user's checkout.** No file modified, no branch checked out, no fix applied. `gh pr diff` to read the diff.
 - **One carve-out for proof: a throwaway git worktree, outside the user's checkout.** A subagent may `git worktree add /tmp/wt-<pr> <sha>`, run the suite and mutations there, and must **delete it when done** and say so. "Here is the one test that falls, and its output" is the version an author accepts without a round-trip.
 - **One pass ends.** Never loop internally, never sleep, never poll twice. `/loop` owns the cadence.
 - **Never dispatch a review for a PR already in `reviewing`.** A review takes 10–15 min, about one tick: finding one in flight is the normal case. Step 1.0 owns that decision.
@@ -382,7 +382,7 @@ Prompt template:
 
 > Invoke the `praxis-review-pr` skill with arguments: `https://github.com/{repo}/pull/<N> scope=<all|frontend>` (state `scope=contract` → `scope=frontend`).
 >
-> Follow it through **step 9 (PRESENT THE REVIEW)** and **STOP THERE**. Do NOT execute step 10: post nothing, approve nothing, request no changes, run no `gh api ... -X POST`. You cannot ask the user for confirmation and confirmation is mandatory.
+> Follow it through **step 9 (PRESENT THE REVIEW)** and stop there. Do not execute step 10: post nothing, approve nothing, request no changes, run no `gh api ... -X POST`. You cannot ask the user for confirmation and confirmation is mandatory.
 >
 > [IF RE-REVIEW] This is a **re-review**. Trigger: <debounce|signal auteur>. Status **every open point on the PR, from every reviewer**: fetch all of `repos/{repo}/pulls/<N>/comments` and `.../issues/<N>/comments`, group threads via `in_reply_to_id`, mark each ✅ Résolu / ⚠️ Partiel / ❌ Non adressé / 💬 Répondu with the current code as evidence.
 >
@@ -392,7 +392,7 @@ Prompt template:
 >
 > [IF LARGE — delta of ~20 files or more, front and back together, or a DB-backed suite to run] Run each mutant against the one spec that must fall, never alongside a whole suite. Cap every test command at 300 s with a foreground Bash `timeout`; never `run_in_background`, never end your turn waiting on a command. A run that hits the cap is reported as unproven, not retried with a bigger scope.
 >
-> **Deliver your result with `SendMessage({to: "main", ...})` — mandatory, the only channel that works.** Your plain text output is NOT visible to the orchestrator; a review written as your final message reaches nobody. Do not end your turn on a review you have not sent. If the send fails, retry; do not fall back to plain text.
+> **Deliver your result with `SendMessage({to: "main", ...})` — the only channel that works.** Your plain text output is not visible to the orchestrator; a review written as your final message reaches nobody. Do not end your turn on a review you have not sent. If the send fails, retry; do not fall back to plain text.
 >
 > Send exactly, in one message:
 > 1. The review in the step 9 markdown format (French).

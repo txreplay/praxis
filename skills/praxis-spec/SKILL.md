@@ -5,38 +5,25 @@ model: opus
 argument-hint: name=<feature-name>
 ---
 
-**YOU ARE EXECUTING THE `/praxis-spec` SKILL.** The user triggered this skill. Follow ALL instructions below step by step. Do NOT treat this as a freeform conversation - execute the skill workflow.
-
-Follow CLAUDE.md rules.
-
 **Output file:** `{plans_dir}/{$ARGUMENTS.name}_FEATURE.md` (uppercase). `{plans_dir}` is in the **main checkout**, as an absolute path, also when the session runs in a worktree ([common.md](../references/common.md) › Paths and conventions).
-
-## Ultra Think Strategy
-
-Ultra think before each phase transition:
-- After exploration results: reflect on completeness before planning
-- Before writing spec: consider architecture, edge cases, future maintainability
-- After validation: ensure the plan is comprehensive and actionable
 
 ---
 
 ## 1. GATHER REQUIREMENTS
 
-Ask user for:
+Collect from the ticket and the conversation, and ask the user for what is missing:
 - Detailed feature description
 - Mockups/screenshots if available
 - Business rules and edge cases
 - Integrations with existing features
 
-Do not proceed until requirements are clear.
-
 ---
 
 ## 1.5 CLARIFY DETAILS
 
-Use AskUserQuestion to clarify before exploration:
+Ask with AskUserQuestion what is still open and would change the plan. The spec is executed later by a session that cannot ask, so a gap left here becomes a guess there.
 
-### Must clarify (if not specified)
+### Behaviour (if not specified)
 - Error messages for user-facing failures?
 - Default values for new fields?
 - Validation rules?
@@ -51,13 +38,11 @@ Use AskUserQuestion to clarify before exploration:
 - Who can perform each action?
 - Data access rules (row-level / tenant / role restrictions)?
 
-Do not proceed until critical details are clarified.
-
 ---
 
 ## 2. EXPLORE (PARALLEL)
 
-Follow [exploration.md](../references/exploration.md): find where the code lives, launch the backend and frontend agents in one message, add the supporting ones as needed, then run its post-exploration check. Do NOT proceed with incomplete context.
+Follow [exploration.md](../references/exploration.md): find where the code lives, launch the backend and frontend agents in one message, add the supporting ones as needed, then run its post-exploration check.
 
 ---
 
@@ -104,7 +89,7 @@ Structure:
 2. Context and Motivation
 3. Functional Specifications (detailed behavior, rules, edge cases)
 4. Technical Architecture (existing files to modify, new files to create)
-5. Configuration (the project's config mechanism for thresholds, limits, feature flags — NO hardcoded values)
+5. Configuration (the project's config mechanism for thresholds, limits, feature flags — no hardcoded values)
 6. Database (migrations, columns, access rules)
 7. Backend Implementation (phases following the project's layers, data first, entry points last)
 8. Frontend Implementation (phases: Types/API -> Data hooks -> Components -> Pages/routes)
@@ -131,7 +116,5 @@ Structure:
 
 ## Rules
 
-- **EXPLORE FIRST** - parallel exploration before the plan
-- **CONTEXT IS KEY** - spec must be detailed enough for a new session
-- **VALIDATE** - user validation before writing spec
-- **CHECKBOXES** - execution plan with checkboxes to track progress
+- The spec must be enough for a new session that has not seen this conversation.
+- The execution plan uses checkboxes: `/praxis-implement` and `/praxis-ship` read them to find the unfinished phases.

@@ -202,13 +202,13 @@ A reviewer should not have to say the same thing twice. Whichever skill handles 
 
 Nothing is recorded for a point the user contests and wins, nor for taste. `/praxis-learn pr=<n>` does this for a whole PR.
 
-## 🛑 Destructive / public actions — always ask first
+## Destructive / public actions — always ask first
 
-These actions affect shared state or are user-visible and **must NEVER be executed without explicit, specific authorization from the user**, even in auto mode:
+These actions affect shared state or are user-visible and are hard or impossible to take back. Each needs the user's explicit, specific authorization, even in auto mode:
 
 | Action                                         | Required authorization                                  |
 | ---------------------------------------------- | ------------------------------------------------------- |
-| Provider comment (connector or CLI)            | Display the FULL drafted comment, wait for "poste"/"ok" |
+| Provider comment (connector or CLI)            | Display the full drafted comment, wait for "poste"/"ok" |
 | `git push` (any remote)                        | Ask before pushing, even on a feature branch            |
 | `gh pr create` / `gh pr merge` / `gh pr close` | Ask before creating or changing any PR; creation also needs the pre-review gate above |
 | Provider transition to `done`                  | Ask before transitioning to Done/Closed                 |
@@ -218,7 +218,7 @@ These actions affect shared state or are user-visible and **must NEVER be execut
 1. Produce the draft
 2. Display its full content inline in the chat
 3. Ask for explicit validation
-4. Execute ONLY after the user says "ok" / "poste" / "valide" / "envoie"
+4. Execute only after the user says "ok" / "poste" / "valide" / "envoie"
 
 The `/praxis` workflow and auto mode never override these gates.
 

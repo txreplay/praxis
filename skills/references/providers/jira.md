@@ -101,16 +101,16 @@ Status mapping (Praxis → target status category):
 
 ### Post a comment
 
-> **🛑 MANDATORY — NEVER post a comment without explicit validation.**
+> **Post a comment only after explicit validation.**
 >
-> A user instruction like "poste un commentaire pour dire X" / "add a comment" / "comment on Jira" is a **drafting request**, NOT a send authorization. Jira comments are public and visible to the team and potentially to the client — once sent, they can only be deleted manually.
+> A user instruction like "poste un commentaire pour dire X" / "add a comment" / "comment on Jira" is a **drafting request**, not a send authorization. Jira comments are public and visible to the team and potentially to the client — once sent, they can only be deleted manually.
 >
 > **Required 3-step workflow**:
 > 1. Write the draft to `/tmp/praxis-comment-{KEY}.md`
-> 2. **Display the FULL comment content inline in the chat** (not a summary, not just a path) and explicitly ask: "Je poste ? / Validate to send?"
+> 2. **Display the full comment content inline in the chat** (not a summary, not just a path) and explicitly ask: "Je poste ? / Validate to send?"
 > 3. Wait for an explicit "ok" / "poste" / "valide" / "envoie" / "yes, send" before sending
 >
-> Auto mode, praxis workflow, or any other running context does NOT override this rule.
+> Auto mode, praxis workflow, or any other running context does not override this rule.
 
 Connector:
 

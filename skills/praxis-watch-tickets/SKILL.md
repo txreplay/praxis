@@ -4,7 +4,7 @@ description: Use when the user wants their assigned tickets watched in the backg
 argument-hint: "[state] [post=ask|auto] [skip <KEY>] [unskip <KEY>] [force <KEY>] [chained]"
 ---
 
-**YOU ARE EXECUTING THE `/praxis-watch-tickets` SKILL.** One pass: scan, pre-read at most `watch.tickets.budget` tickets, surface answers, report, schedule. Never loop internally.
+One pass: scan, pre-read at most `watch.tickets.budget` tickets, surface answers, report, schedule. Never loop internally.
 
 ## References
 

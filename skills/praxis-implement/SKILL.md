@@ -5,19 +5,6 @@ model: opus
 argument-hint: spec=<path> phase=<number> [done=<phases>]
 ---
 
-**YOU ARE EXECUTING THE `/praxis-implement` SKILL.** The user triggered this skill. Follow ALL instructions below step by step. Do NOT treat this as a freeform conversation - execute the skill workflow.
-
-Follow CLAUDE.md rules.
-
-## Ultra Think Strategy
-
-Ultra think before each phase transition:
-- After exploration results: reflect on completeness before planning
-- Before implementation: consider edge cases, patterns to follow, potential issues
-- After validation: ensure the approach aligns with user intent
-
----
-
 ## 1. UNDERSTAND
 
 - Read spec: `$ARGUMENTS.spec`
@@ -32,7 +19,7 @@ Ultra think before each phase transition:
 
 ## 2. EXPLORE (PARALLEL)
 
-Follow [exploration.md](../references/exploration.md) for the phase's scope: find where the code lives, launch the agents in one message, then run its post-exploration check. Do NOT proceed with incomplete context.
+Follow [exploration.md](../references/exploration.md) for the phase's scope: find where the code lives, launch the agents in one message, then run its post-exploration check.
 
 ---
 
@@ -76,7 +63,7 @@ After validation, implement in appropriate order:
 - Complete error handling
 
 **Frontend:** Types -> API client -> Data hooks -> Components -> Pages/routes
-- The project's i18n for ALL user-facing text
+- The project's i18n for every user-facing text
 - The project's design-system components before custom markup
 - Strict TypeScript (no `any`)
 
@@ -100,7 +87,5 @@ Last phase done → the next step is `/praxis-ship`, which runs the review befor
 
 ## Rules
 
-- **EXPLORE FIRST** - Always explore before implementing
-- **REUSE** - Existing code/patterns as much as possible
-- **VALIDATE** - Always ask before implementing
-- **STAY IN SCOPE** - Only the specified phase
+- Only the specified phase: the next ones are reviewed and validated on their own.
+- Reuse the existing code and patterns found in §2 before writing new ones.

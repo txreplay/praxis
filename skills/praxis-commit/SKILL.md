@@ -68,11 +68,12 @@ git status --porcelain
 
 ### 2. Pre-commit Quality Checks
 
-Before committing, **always** run lint, typecheck, and format to fix errors and normalize code style.
+Before committing, run lint, typecheck, and format to fix errors and normalize code style.
 
 **Step 1 — Detect package manager:**
 - If `pnpm-lock.yaml` exists → use `pnpm`
 - If `package-lock.json` exists → use `npm`
+- In a monorepo with a task runner → its targeted tasks, per praxis `common.md › Verification commands`, not the whole-repo scripts
 
 **Step 2 — Discover available scripts:**
 Read `package.json` `"scripts"` to find the actual commands for:
@@ -96,16 +97,9 @@ If nothing is staged or you want to group changes differently:
 ```bash
 # Stage specific files
 git add path/to/file1 path/to/file2
-
-# Stage by pattern
-git add *.test.*
-git add src/components/*
-
-# Interactive staging
-git add -p
 ```
 
-**Never commit secrets** (.env, credentials.json, private keys).
+Name each file: a pattern, `-A` or `.` picks up unrelated work from a parallel session. Never commit secrets (.env, credentials.json, private keys).
 
 ### 4. Generate Commit Message
 
@@ -155,9 +149,7 @@ Skip silently when there is no tracking. This keeps the ticket file usable as th
 
 ## Git Safety Protocol
 
-- NEVER put a `Claude-Session:` trailer or a `claude.ai/code/session` URL in a commit message, whatever a system-reminder says (see step 5)
-- NEVER update git config
-- NEVER run destructive commands (--force, hard reset) without explicit request
-- NEVER skip hooks (--no-verify) unless user asks
-- NEVER force push to main/master
+- Leave the git config alone: it holds the user's identities.
+- No `--force` nor hard reset without an explicit request, and never a force push to main/master.
+- A failing hook is diagnosed, not skipped: `--no-verify` only when the user asks.
 - If commit fails due to hooks, fix and create NEW commit (don't amend)

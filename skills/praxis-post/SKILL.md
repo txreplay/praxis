@@ -30,11 +30,11 @@ Extract: **Avancement** (what was done), **Progression** (remaining/blockers), *
 **In French**, free-form, concise. Include: recent work, remaining items, blockers, PR link.
 No file paths or internal implementation details. No technical metadata.
 
-### 3. Preview — MANDATORY 🛑
+### 3. Preview
 
-**Always** display the FULL comment content inline (not just a path, not a summary) and explicitly ask: "Je poste ? / Validate to send?"
+Display the full comment content inline (not just a path, not a summary) and explicitly ask: "Je poste ? / Validate to send?"
 
-⚠️ A user message like "/praxis-post" or "poste un commentaire" is a **drafting request**, NOT an authorization to send. You MUST wait for a separate explicit confirmation ("ok", "poste", "valide", "envoie") before running the post command.
+The comment is public, seen by the team and possibly the client, and signed by the user. So a message like "/praxis-post" or "poste un commentaire" is a **drafting request**, not an authorization to send: wait for a separate explicit confirmation ("ok", "poste", "valide", "envoie") before running the post command.
 
 ### 4. Post — only after explicit validation
 
